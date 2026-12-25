@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum PostType {
+  DAILY_DISH
+  PROMOTION
+  ANNOUNCEMENT
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(120)
+  description String?  @db.Text
+  price       Decimal  @db.Decimal(10, 2)
+  image       String?  @db.VarChar(500)
+  category    String   @default("Pratos") @db.VarChar(80)
+  available   Boolean  @default(true)
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([available, category])
+}
+
+model Post {
+  id          Int        @id @default(autoincrement())
+  title       String     @db.VarChar(140)
+  description String?    @db.Text
+  type        PostType
+  status      PostStatus @default(DRAFT)
+  image       String?    @db.VarChar(500)
+  price       Decimal?   @db.Decimal(10, 2)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  featured    Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  @@index([status, type, startsAt, endsAt])
+}
+
+model SiteSetting {
+  id    Int    @id @default(autoincrement())
+  key   String @unique @db.VarChar(80)
+  value String @db.Text
+}

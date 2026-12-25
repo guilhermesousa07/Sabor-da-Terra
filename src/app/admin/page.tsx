@@ -1,0 +1,3 @@
+import AdminClient from "./AdminClient"; import { prisma } from "@/lib/prisma"; import { isAdmin } from "@/lib/auth";
+export const dynamic="force-dynamic";
+export default async function AdminPage(){const ok=await isAdmin();const [products,posts]=ok?await Promise.all([prisma.product.findMany({orderBy:{createdAt:"desc"}}),prisma.post.findMany({orderBy:{createdAt:"desc"}})]):[[],[]];return <AdminClient initialProducts={products.map(p=>({...p,price:Number(p.price),createdAt:p.createdAt.toISOString(),updatedAt:p.updatedAt.toISOString()}))} initialPosts={posts.map(p=>({...p,price:p.price===null?null:Number(p.price),startsAt:p.startsAt?.toISOString()??null,endsAt:p.endsAt?.toISOString()??null,createdAt:p.createdAt.toISOString(),updatedAt:p.updatedAt.toISOString()}))}/>;}
